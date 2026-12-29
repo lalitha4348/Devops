@@ -60,6 +60,34 @@ html[data-theme="dark"] .icon-btn:hover{background:var(--brand);color:#171a20}
 html[data-theme="dark"] .toast{background:#f0f2f4;color:#171a20}
 @media(prefers-reduced-motion:reduce){html[data-theme="dark"] *{transition:none!important}}
 
+
+/* Warm golden yellow theme */
+html[data-theme="yellow"]{color-scheme:light;--ink:#34270d;--muted:#806d43;--paper:#fff9df;--line:#f0df9d;--brand:#d99a00;--brand2:#a96d00;--shadow:0 14px 44px #6e4d1018}
+html[data-theme="yellow"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="yellow"] header{background:#fff9dfee;border-bottom-color:#8b68151a}
+html[data-theme="yellow"] nav{color:#806d43}
+html[data-theme="yellow"] .search,html[data-theme="yellow"] .icon-btn,html[data-theme="yellow"] .category,html[data-theme="yellow"] .product,html[data-theme="yellow"] .review,html[data-theme="yellow"] .filter,html[data-theme="yellow"] .sort{background:#fffdf3;color:var(--ink);border-color:var(--line)}
+html[data-theme="yellow"] .benefit{border-color:var(--line)}
+html[data-theme="yellow"] .benefit i,html[data-theme="yellow"] .category i{background:#fff0b8;color:#a96d00}
+html[data-theme="yellow"] .filter{color:#806d43}
+html[data-theme="yellow"] .filter.active,html[data-theme="yellow"] .filter:hover{background:#d99a00;border-color:#d99a00;color:#fff}
+html[data-theme="yellow"] .photo{background:#f7edc7}
+html[data-theme="yellow"] .tag{background:#fffdf3;color:#34270d}
+html[data-theme="yellow"] .tag.sale{background:#d99a00;color:#fff}
+html[data-theme="yellow"] .wish{background:#fffdf3;color:#806d43}
+html[data-theme="yellow"] .wish.on{color:#b77900}
+html[data-theme="yellow"] .add{background:#fff7d9;border-color:#f0df9d;color:#49370e}
+html[data-theme="yellow"] .add:hover{background:#a96d00;border-color:#a96d00;color:#fff}
+html[data-theme="yellow"] .deal{background:#f5e7a9}
+html[data-theme="yellow"] .deal-copy p{color:#76633a}
+html[data-theme="yellow"] .deal-price del{color:#927c4d}
+html[data-theme="yellow"] .time{background:#fff9df;color:#34270d}
+html[data-theme="yellow"] .mobile-nav{background:#fff9df;border-color:var(--line)}
+html[data-theme="yellow"] .mobile-nav a{color:#49370e}
+html[data-theme="yellow"] .footer-bottom{border-color:var(--line)}
+html[data-theme="yellow"] .empty{background:#fffdf3;border-color:var(--line);color:#806d43}
+html[data-theme="yellow"] .icon-btn:hover{background:#a96d00;color:#fff}
+
 </style>
 </head>
 <body>
@@ -112,13 +140,28 @@ document.getElementById("newsletterForm").addEventListener("submit",e=>{e.preven
 const toggle=document.getElementById("menuToggle"),mobile=document.getElementById("mobileNav");toggle.addEventListener("click",()=>{const open=mobile.classList.toggle("open");toggle.innerHTML='<i class="fa-solid '+(open?"fa-xmark":"fa-bars")+'"></i>';});mobile.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobile.classList.remove("open");toggle.innerHTML='<i class="fa-solid fa-bars"></i>';}));
 let seconds=24*60*60;function tick(){document.getElementById("hours").textContent=String(Math.floor(seconds/3600)).padStart(2,"0");document.getElementById("minutes").textContent=String(Math.floor(seconds%3600/60)).padStart(2,"0");document.getElementById("seconds").textContent=String(seconds%60).padStart(2,"0");if(seconds>0)seconds--;}tick();setInterval(tick,1000);
 
-// Theme switcher: remember the visitor's choice and fall back to system preference.
+// Three-theme switcher: light beige, dark burgundy, and warm yellow.
 const themeToggle=document.getElementById("themeToggle");
 const savedTheme=localStorage.getItem("nexusshop-theme");
-const initialTheme=savedTheme||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-function applyTheme(theme){document.documentElement.dataset.theme=theme;const dark=theme==="dark";themeToggle.innerHTML='<i class="fa-solid '+(dark?"fa-sun":"fa-moon")+'"></i>';themeToggle.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");themeToggle.title=dark?"Switch to light theme":"Switch to dark theme";document.querySelector('meta[name="theme-color"]').content=dark?"#11151b":"#faf7f1";}
-applyTheme(initialTheme);
-themeToggle.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(next);localStorage.setItem("nexusshop-theme",next);});
+const initialTheme=savedTheme|| (window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+const themeOrder=["light","dark","yellow"];
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  const icons={light:"fa-moon",dark:"fa-sun",yellow:"fa-palette"};
+  const labels={light:"Switch to dark red theme",dark:"Switch to yellow theme",yellow:"Switch to light theme"};
+  const colors={light:"#faf7f1",dark:"#170c10",yellow:"#fff9df"};
+  themeToggle.innerHTML='<i class="fa-solid '+icons[theme]+'"></i>';
+  themeToggle.setAttribute("aria-label",labels[theme]);
+  themeToggle.title=labels[theme];
+  document.querySelector('meta[name="theme-color"]').content=colors[theme];
+}
+applyTheme(themeOrder.includes(initialTheme)?initialTheme:"light");
+themeToggle.addEventListener("click",()=>{
+  const current=document.documentElement.dataset.theme||"light";
+  const next=themeOrder[(themeOrder.indexOf(current)+1)%themeOrder.length];
+  applyTheme(next);
+  localStorage.setItem("nexusshop-theme",next);
+});
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();renderProducts();
 </script>
 </body></html>
